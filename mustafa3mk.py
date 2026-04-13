@@ -31,8 +31,8 @@ import random
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 DB_FILE = "fingerprints_db.json"
-TIMEOUT = 5  # Reduced from 10 to 5 seconds
-ROUNDS = 2   # Reduced from 5 to 2 rounds
+TIMEOUT = 3  # Reduced from 5 to 3 seconds
+ROUNDS = 1   # Reduced from 2 to 1 round
 
 # --- Top 20 Critical Ports (Optimized for Speed) ---
 NMAP_PORTS = {
@@ -224,7 +224,7 @@ def detect_data_leaks(base_url, html_content=""):
     for path in SENSITIVE_PATHS[:10]:  # Check top 10 only for speed
         try:
             url = f"{base_url.rstrip('/')}/{path}"
-            r = session.head(url, timeout=3, allow_redirects=False)
+            r = session.head(url, timeout=2, allow_redirects=False)
             if r.status_code in [200, 403]:  # 200 = accessible, 403 = exists but forbidden
                 status = "CRITICAL - Accessible" if r.status_code == 200 else "WARNING - Exists (Forbidden)"
                 leaks["exposed_files"].append(f"{path} [{status}]")
@@ -253,7 +253,7 @@ def detect_data_leaks(base_url, html_content=""):
     # 4. Check robots.txt for leaks
     try:
         robots_url = f"{base_url.rstrip('/')}/robots.txt"
-        r = session.get(robots_url, timeout=3)
+        r = session.get(robots_url, timeout=2)
         if r.status_code == 200:
             # Extract emails from robots.txt
             robots_emails = re.findall(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b', r.text)
@@ -268,7 +268,7 @@ def detect_data_leaks(base_url, html_content=""):
     
     # 5. Check for directory listing
     try:
-        r = session.get(base_url, timeout=3)
+        r = session.get(base_url, timeout=2)
         if 'Index of /' in r.text or 'Directory Listing' in r.text:
             leaks["sensitive_patterns"].append("CRITICAL: Directory Listing Enabled")
     except Exception:
